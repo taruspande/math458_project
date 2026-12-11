@@ -1,3 +1,7 @@
+/**
+ * @file Factories.cpp
+ * @brief Implementation of the factory functions makeSource(), makeSolver() and makeWriter().
+ */
 #include "Factories.hpp"
 #include "Exceptions.hpp"
 #include "MatrixReaders.hpp"
@@ -13,6 +17,12 @@ using namespace std;
 
 namespace{
 
+/**
+ * @brief Parse a list of numbers separated by commas (or whitespace), e.g. @c "1,5,3".
+ * @param text Text to parse.
+ * @return The numbers.
+ * @throws InputError If the list is empty or contains something that is not a number.
+ */
 vector<double> parseValues(const string& text){
     string spaced=text;
     replace(spaced.begin(), spaced.end(), ',', ' ');
@@ -28,6 +38,14 @@ vector<double> parseValues(const string& text){
     return values;
 }
 
+/**
+ * @brief Create one of the random matrix generators, reading @c --n and @c --seed.
+ * @param kind @c gaussian, @c symmetric-gaussian, @c rademacher or @c symmetric-rademacher
+ * (already checked by the caller; any other value gives @c symmetric-rademacher).
+ * @param options Parsed command-line options.
+ * @return The random matrix generator.
+ * @throws InputError If @c --n is missing or not positive.
+ */
 unique_ptr<MatrixSource> makeRandomSource(const string& kind, const Options& options){
     const Eigen::Index n=options.getInt("n");
     if(n<=0){

@@ -1,3 +1,7 @@
+/**
+ * @file ResultWriters.cpp
+ * @brief Implementation of the TXT, CSV and XML result writers.
+ */
 #include "ResultWriters.hpp"
 #include "Exceptions.hpp"
 
@@ -10,6 +14,11 @@ using namespace std;
 
 namespace{
 
+/**
+ * @brief Write the components of a vector separated by single spaces.
+ * @param out Destination stream.
+ * @param v Vector to write.
+ */
 void writeComponents(ostream& out, const Eigen::VectorXd& v){
     for(Eigen::Index i=0; i<v.size(); i++){
         out<<(i>0?" ":"")<<v(i);

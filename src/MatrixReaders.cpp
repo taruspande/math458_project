@@ -1,3 +1,7 @@
+/**
+ * @file MatrixReaders.cpp
+ * @brief Implementation of the TXT, CSV and XML matrix readers.
+ */
 #include "MatrixReaders.hpp"
 #include "Exceptions.hpp"
 
@@ -12,6 +16,12 @@
 using namespace std;
 
 namespace{
+    /**
+     * @brief Convert a whole token to a double.
+     * @param token Text to convert.
+     * @return The number.
+     * @throws InputError If the token is not entirely a number (e.g. @c "1.5abc").
+     */
     double parseDouble(const string& token){
         try{
             size_t used=0;
@@ -24,6 +34,12 @@ namespace{
         throw InputError("not a number: '"+token+"'");
     }
 
+    /**
+     * @brief Split a line on whitespace and convert each token to a double.
+     * @param line Line to split.
+     * @return The numbers in the line.
+     * @throws InputError If a token is not a number.
+     */
     vector<double> splitOnWhitespace(const string& line){
         istringstream tokens(line);
         vector<double> row;
@@ -34,6 +50,12 @@ namespace{
         return row;
     }
 
+    /**
+     * @brief Build an Eigen matrix from a list of rows.
+     * @param rows Rows of the matrix.
+     * @return The matrix.
+     * @throws InputError If there are no rows or the rows have different lengths.
+     */
     Eigen::MatrixXd toMatrix(const vector<vector<double>>& rows){
         if(rows.empty()){
             throw InputError("no matrix data found");

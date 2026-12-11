@@ -1,3 +1,10 @@
+/**
+ * @file test_solvers.cpp
+ * @brief Tests of the power, inverse power, QR and shifted QR methods.
+ *
+ * The QR methods are validated against Eigen::SelfAdjointEigenSolver and by
+ * checking the residual @f$\|AV - V\Lambda\|@f$.
+ */
 #include "Exceptions.hpp"
 #include "PowerMethods.hpp"
 #include "QRMethods.hpp"
@@ -10,17 +17,28 @@ using namespace std;
 
 namespace{
 
+/**
+ * @brief Return a copy of a vector sorted in increasing order.
+ * @param v Vector to sort.
+ * @return The sorted vector.
+ */
 Eigen::VectorXd sorted(Eigen::VectorXd v) {
     sort(v.data(), v.data() + v.size());
     return v;
 }
 
+/**
+ * @brief Reference eigenvalues computed with Eigen::SelfAdjointEigenSolver (increasing order).
+ * @param A Symmetric matrix.
+ * @return The eigenvalues of @p A.
+ */
 Eigen::VectorXd referenceEigenvalues(const Eigen::MatrixXd& A) {
     return Eigen::SelfAdjointEigenSolver<Eigen::MatrixXd>(A).eigenvalues();
 }
 
 }
 
+/** @brief The power method converges to the eigenvalue of largest modulus. */
 TEST(PowerMethod, FindsLargestEigenvalue) {
     const Eigen::MatrixXd A = DiagonalGenerator({1.0, 5.0, 3.0}).load();
     const EigenResult result = PowerMethod(1e-10, 1000).solve(A);
@@ -28,6 +46,7 @@ TEST(PowerMethod, FindsLargestEigenvalue) {
     EXPECT_NEAR(result.eigenvalues(0), 5.0, 1e-8);
 }
 
+/** @brief The iteration stops at the maximum number of iterations and reports no convergence. */
 TEST(PowerMethod, StopsAtMaxIterationsWithoutConverging) {
     const Eigen::MatrixXd A = DiagonalGenerator({1.0, 5.0, 3.0}).load();
     const EigenResult result = PowerMethod(1e-12, 1).solve(A);
@@ -35,11 +54,13 @@ TEST(PowerMethod, StopsAtMaxIterationsWithoutConverging) {
     EXPECT_EQ(result.iterations, 1);
 }
 
+/** @brief A non-square matrix throws InputError. */
 TEST(PowerMethod, NonSquareMatrixThrows) {
     const Eigen::MatrixXd A = Eigen::MatrixXd::Zero(2, 3);
     EXPECT_THROW(PowerMethod(1e-10, 10).solve(A), InputError);
 }
 
+/** @brief The inverse power method converges to the eigenvalue closest to the shift. */
 TEST(InversePowerMethod, FindsEigenvalueClosestToShift) {
     const Eigen::MatrixXd A = DiagonalGenerator({1.0, 5.0, 3.0}).load();
     const EigenResult result = InversePowerMethod(1e-10, 1000, 2.9).solve(A);
@@ -47,6 +68,7 @@ TEST(InversePowerMethod, FindsEigenvalueClosestToShift) {
     EXPECT_NEAR(result.eigenvalues(0), 3.0, 1e-8);
 }
 
+/** @brief The QR method gives the same eigenvalues as Eigen::SelfAdjointEigenSolver. */
 TEST(QRMethod, MatchesReferenceEigenvalues) {
     const Eigen::MatrixXd A = SymmetricGaussianGenerator(5, 1).load();
     const EigenResult result = QRMethod(1e-10, 100000).solve(A);
@@ -54,6 +76,7 @@ TEST(QRMethod, MatchesReferenceEigenvalues) {
     EXPECT_TRUE(sorted(result.eigenvalues).isApprox(referenceEigenvalues(A), 1e-8));
 }
 
+/** @brief The QR eigenpairs satisfy @f$AV = V\Lambda@f$. */
 TEST(QRMethod, EigenvectorsSatisfyDefinition) {
     const Eigen::MatrixXd A = SymmetricGaussianGenerator(5, 1).load();
     const EigenResult result = QRMethod(1e-10, 100000).solve(A);
@@ -62,11 +85,13 @@ TEST(QRMethod, EigenvectorsSatisfyDefinition) {
     EXPECT_LT(residual.norm(), 1e-8);
 }
 
+/** @brief A non-symmetric matrix throws InputError. */
 TEST(QRMethod, NonSymmetricMatrixThrows) {
     const Eigen::MatrixXd A = GaussianGenerator(4, 1).load();
     EXPECT_THROW(QRMethod(1e-10, 100).solve(A), InputError);
 }
 
+/** @brief The shifted QR method gives the same eigenvalues as Eigen::SelfAdjointEigenSolver. */
 TEST(ShiftedQRMethod, MatchesReferenceEigenvalues) {
     const Eigen::MatrixXd A = SymmetricGaussianGenerator(5, 1).load();
     const EigenResult result = ShiftedQRMethod(1e-10, 1000).solve(A);
@@ -74,6 +99,7 @@ TEST(ShiftedQRMethod, MatchesReferenceEigenvalues) {
     EXPECT_TRUE(sorted(result.eigenvalues).isApprox(referenceEigenvalues(A), 1e-8));
 }
 
+/** @brief The shifted QR eigenpairs satisfy @f$AV = V\Lambda@f$. */
 TEST(ShiftedQRMethod, EigenvectorsSatisfyDefinition) {
     const Eigen::MatrixXd A = SymmetricGaussianGenerator(8, 2).load();
     const EigenResult result = ShiftedQRMethod(1e-10, 1000).solve(A);
@@ -82,6 +108,7 @@ TEST(ShiftedQRMethod, EigenvectorsSatisfyDefinition) {
     EXPECT_LT(residual.norm(), 1e-8);
 }
 
+/** @brief The shifted QR method needs fewer iterations than the unshifted QR method. */
 TEST(ShiftedQRMethod, NeedsFewerIterationsThanQR) {
     const Eigen::MatrixXd A = SymmetricGaussianGenerator(8, 2).load();
     const EigenResult plain = QRMethod(1e-10, 100000).solve(A);

@@ -1,3 +1,7 @@
+/**
+ * @file Options.cpp
+ * @brief Implementation of the Options class.
+ */
 #include "Options.hpp"
 #include "Exceptions.hpp"
 

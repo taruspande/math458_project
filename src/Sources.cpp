@@ -1,3 +1,7 @@
+/**
+ * @file Sources.cpp
+ * @brief Implementation of the diagonal and random matrix generators.
+ */
 #include "Sources.hpp"
 #include "Exceptions.hpp"
 

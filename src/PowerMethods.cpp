@@ -1,3 +1,7 @@
+/**
+ * @file PowerMethods.cpp
+ * @brief Implementation of PowerMethod and InversePowerMethod.
+ */
 #include "PowerMethods.hpp"
 #include <cmath>
 #include <random>

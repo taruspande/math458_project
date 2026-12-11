@@ -1,3 +1,7 @@
+/**
+ * @file QRMethods.cpp
+ * @brief Implementation of QRMethod and ShiftedQRMethod.
+ */
 #include "QRMethods.hpp"
 #include "Exceptions.hpp"
 
@@ -7,10 +11,27 @@ using namespace std;
 
 namespace{
 
+/**
+ * @brief Frobenius norm of the strictly lower triangular part of a matrix.
+ *
+ * Used as the convergence measure of the QR iteration (the iterates are
+ * symmetric, so the upper part has the same norm).
+ * @param T Current iterate.
+ * @return Norm of the entries below the diagonal.
+ */
 double offDiagonalNorm(const Eigen::MatrixXd& T){
     return Eigen::MatrixXd(T.triangularView<Eigen::StrictlyLower>()).norm();
 }
 
+/**
+ * @brief Wilkinson shift of the active block @f$T_{1:m,1:m}@f$.
+ *
+ * Returns the eigenvalue of the trailing @f$2 \times 2@f$ block
+ * @f$\begin{pmatrix} a & b \\ b & c \end{pmatrix}@f$ that is closest to @f$c@f$.
+ * @param T Current (symmetric) iterate.
+ * @param m Size of the active block, must be at least 2.
+ * @return The shift.
+ */
 double wilkinsonShift(const Eigen::MatrixXd& T, Eigen::Index m){
     const double a=T(m-2, m-2);
     const double b=T(m-1, m-2);

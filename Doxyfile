@@ -1,0 +1,10 @@
+PROJECT_NAME           = "Eigenvalue Solvers"
+INPUT                  = src README.md
+USE_MDFILE_AS_MAINPAGE = README.md
+OUTPUT_DIRECTORY       = docs
+EXTRACT_PRIVATE        = YES
+WARN_NO_PARAMDOC       = YES
+GENERATE_LATEX         = NO
+USE_MATHJAX            = YES
+HAVE_DOT               = YES
+UML_LOOK               = YES

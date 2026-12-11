@@ -1,3 +1,7 @@
+/**
+ * @file EigenSolver.cpp
+ * @brief Implementation of the EigenSolver base class.
+ */
 #include "EigenSolver.hpp"
 #include "Exceptions.hpp"
 
