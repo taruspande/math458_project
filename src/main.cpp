@@ -1,18 +1,20 @@
-#include "Exceptions.hpp"
-#include "MatrixReaders.hpp"
-#include "Sources.hpp"
+#include "Factories.hpp"
 
+#include <exception>
 #include <iostream>
 
 using namespace std;
 
-int main(){
+int main(int argc, char** argv){
     try{
-        unique_ptr<MatrixSource> source=make_unique<FileSource>("data/A.csv", make_unique<CsvMatrixReader>());
-        cout<<source->load()<<'\n';
-    } 
-    catch (const InputError& e){
-        std::cerr << e.what()<<'\n';
+        const Options options(argc, argv);
+        const auto source=makeSource(options);
+        const auto solver=makeSolver(options);
+        const auto writer=makeWriter(options);
+        writer->write(solver->solve(source->load()));
+    }
+    catch(const exception& e){
+        cerr<<e.what()<<'\n';
         return 1;
     }
 }
