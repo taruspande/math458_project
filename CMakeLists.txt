@@ -24,6 +24,9 @@ add_library(eigenproj
     src/EigenSolver.cpp
     src/PowerMethods.cpp
     src/QRMethods.cpp
+    src/ResultWriters.cpp
+    src/Options.cpp
+    src/Factories.cpp
 )
 target_include_directories(eigenproj PUBLIC src)
 target_link_libraries(eigenproj PUBLIC Eigen3::Eigen tinyxml2)
@@ -32,6 +35,6 @@ add_executable(eigen src/main.cpp)
 target_link_libraries(eigen PRIVATE eigenproj)
 
 enable_testing()
-add_executable(eigen_tests tests/test_input.cpp tests/test_solvers.cpp)
+add_executable(eigen_tests tests/test_input.cpp tests/test_solvers.cpp tests/test_output.cpp tests/test_factories.cpp)
 target_link_libraries(eigen_tests PRIVATE eigenproj GTest::gtest_main)
 add_test(NAME eigen_tests COMMAND eigen_tests)
