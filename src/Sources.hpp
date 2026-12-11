@@ -2,32 +2,9 @@
 #include "MatrixReaders.hpp"
 #include "MatrixSource.hpp"
 
-#include <istream>
-#include <memory>
-#include <string>
 #include <vector>
 
 using namespace std;
-
-class FileSource : public MatrixSource{
-    public:
-        FileSource(string path, unique_ptr<MatrixReader> reader);
-        Eigen::MatrixXd load() override;
-
-    private:
-        string path_;
-        unique_ptr<MatrixReader> reader_;
-};
-
-class StreamSource : public MatrixSource{
-    public:
-        StreamSource(istream& in, unique_ptr<MatrixReader> reader);
-        Eigen::MatrixXd load() override;
-
-    private:
-        istream& in_;
-        unique_ptr<MatrixReader> reader_;
-};
 
 class DiagonalGenerator : public MatrixSource{
     public:

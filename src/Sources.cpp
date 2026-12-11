@@ -7,22 +7,6 @@
 
 using namespace std;
 
-FileSource::FileSource(string path, unique_ptr<MatrixReader> reader) : path_(move(path)), reader_(move(reader)){}
-
-Eigen::MatrixXd FileSource::load(){
-    ifstream file(path_);
-    if(!file){
-        throw InputError("cannot open file '"+path_+"'");
-    }
-    return reader_->read(file);
-}
-
-StreamSource::StreamSource(istream& in, unique_ptr<MatrixReader> reader) : in_(in), reader_(move(reader)){}
-
-Eigen::MatrixXd StreamSource::load() {
-    return reader_->read(in_);
-}
-
 DiagonalGenerator::DiagonalGenerator(vector<double> values) : values_(move(values)){}
 
 Eigen::MatrixXd DiagonalGenerator::load() {

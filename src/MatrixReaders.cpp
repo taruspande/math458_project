@@ -2,9 +2,12 @@
 #include "Exceptions.hpp"
 
 #include <algorithm>
+#include <fstream>
+#include <iostream>
 #include <iterator>
 #include <sstream>
 #include <tinyxml2.h>
+#include <utility>
 
 using namespace std;
 
@@ -50,7 +53,20 @@ namespace{
     }
 }
 
-Eigen::MatrixXd LineBasedMatrixReader::read(istream& in) const{
+MatrixReader::MatrixReader(string path) : path_(move(path)){}
+
+Eigen::MatrixXd MatrixReader::load(){
+    if(path_=="-"){
+        return parse(cin);
+    }
+    ifstream file(path_);
+    if(!file){
+        throw InputError("cannot open file '"+path_+"'");
+    }
+    return parse(file);
+}
+
+Eigen::MatrixXd LineBasedMatrixReader::parse(istream& in) const{
     vector<vector<double>> rows;
     string line;
     while(getline(in, line)){
@@ -72,7 +88,7 @@ vector<double> CsvMatrixReader::parseRow(const string& line) const{
     return splitOnWhitespace(spaced);
 }
 
-Eigen::MatrixXd XmlMatrixReader::read(istream& in) const{
+Eigen::MatrixXd XmlMatrixReader::parse(istream& in) const{
     const string text((istreambuf_iterator<char>(in)), istreambuf_iterator<char>());
     tinyxml2::XMLDocument doc;
     if(doc.Parse(text.c_str())!=tinyxml2::XML_SUCCESS){
