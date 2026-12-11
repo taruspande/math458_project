@@ -6,8 +6,10 @@
 #include "MatrixReaders.hpp"
 #include "Sources.hpp"
 
+#include <filesystem>
+#include <fstream>
 #include <gtest/gtest.h>
-#include <sstream>
+#include <iostream>
 
 using namespace std;
 
@@ -69,4 +71,18 @@ TEST(Generators, SymmetricRademacherIsSymmetricWithUnitEntries){
     const Eigen::MatrixXd A=SymmetricRademacherGenerator(4, 1).load();
     EXPECT_TRUE(A==A.transpose());
     EXPECT_TRUE((A.cwiseAbs().array()==1.0).all());
+}
+
+/** @brief load() reads a matrix from a CSV file written to disk (removed afterwards). */
+TEST(Readers, LoadReadsARealFile){
+    const filesystem::path path=filesystem::temp_directory_path()/"eigen_test_matrix.csv";
+    {
+        ofstream file(path);
+        file<<"1,2\n3,4\n";
+    }
+    const Eigen::MatrixXd A=CsvMatrixReader(path.string()).load();
+    filesystem::remove(path);
+    Eigen::MatrixXd expected(2, 2);
+    expected<<1, 2, 3, 4;
+    EXPECT_TRUE(A==expected);
 }

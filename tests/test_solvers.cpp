@@ -116,3 +116,27 @@ TEST(ShiftedQRMethod, NeedsFewerIterationsThanQR) {
     EXPECT_TRUE(shifted.converged);
     EXPECT_LT(shifted.iterations, plain.iterations);
 }
+
+/**
+ * @brief All four methods agree with the exact eigenvalues @f$3-\sqrt{3}@f$, @f$3@f$, @f$3+\sqrt{3}@f$
+ * of a symmetric tridiagonal 3x3 matrix: the power method finds the largest, the inverse power
+ * method with shift 0 the smallest, and both QR methods all three.
+ */
+TEST(Solvers, AllMethodsAgreeOnSymmetricMatrix){
+    Eigen::MatrixXd A(3, 3);
+    A<<4, 1, 0,
+       1, 3, 1,
+       0, 1, 2;
+    const double low=3.0-std::sqrt(3.0);
+    const double high=3.0+std::sqrt(3.0);
+
+    EXPECT_NEAR(PowerMethod(1e-10, 1000).solve(A).eigenvalues(0), high, 1e-8);
+    EXPECT_NEAR(InversePowerMethod(1e-10, 1000, 0.0).solve(A).eigenvalues(0), low, 1e-8);
+    for(const Eigen::VectorXd& values : {QRMethod(1e-10, 1000).solve(A).eigenvalues,
+                                         ShiftedQRMethod(1e-10, 1000).solve(A).eigenvalues}){
+        const Eigen::VectorXd ordered=sorted(values);
+        EXPECT_NEAR(ordered(0), low, 1e-8);
+        EXPECT_NEAR(ordered(1), 3.0, 1e-8);
+        EXPECT_NEAR(ordered(2), high, 1e-8);
+    }
+}
